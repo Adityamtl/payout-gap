@@ -10,7 +10,7 @@ Everything below is ready to paste into the hackathon submission form.
 - **Secondary domains:** Sustainability & Environmental Innovation; Data Science & Research; Social Impact & Public Innovation
 - **Live demo:** https://adityamtl.github.io/payout-gap/
 - **Source code:** https://github.com/Adityamtl/payout-gap
-- **Demo video (3:10, 1080p, narrated):** https://github.com/Adityamtl/payout-gap/blob/main/demo/payout-gap-demo.mp4
+- **Demo video (3:10, 1080p, narrated):** https://youtu.be/7Vu1Mt6JNOo (unlisted) · in-repo copy: https://github.com/Adityamtl/payout-gap/blob/main/demo/payout-gap-demo.mp4
 - **Screenshots:** `screenshots/01-hero.png` … `screenshots/06-barmer.png` (also embedded in the README)
 - **Tech:** React 19, TypeScript, Vite, hand-rolled SVG charts, custom CSS, Node data pipeline, Vitest, Python/Pillow/ffmpeg for the walkthrough video. No backend, no accounts, no tracking, no runtime APIs.
 
@@ -97,7 +97,7 @@ Objectives: make basis risk concrete and visible; make the premium–protection 
 ### 11. Links and supporting materials
 - Live demo: https://adityamtl.github.io/payout-gap/
 - GitHub repo: https://github.com/Adityamtl/payout-gap
-- Video: `demo/payout-gap-demo.mp4` (3:10, 1080p, narrated) — also linked at the top of the README
+- Video: https://youtu.be/7Vu1Mt6JNOo (unlisted, 3:10, 1080p, narrated) and `demo/payout-gap-demo.mp4`
 - Screenshots: `screenshots/` (hero, Studio/X-ray, Kolar verdict, auto-designer, Kolar 2001, Barmer)
 - Script/shot list: `VIDEO_SCRIPT.md`
 - Data + methods: `README.md`, `scripts/fetch-data.mjs`, `src/lib/model.ts`, `src/lib/model.test.ts`

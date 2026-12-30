@@ -1,6 +1,6 @@
 # Payout Gap — demo video (3:10, 1080p)
 
-**Final file:** [`demo/payout-gap-demo.mp4`](demo/payout-gap-demo.mp4) — live-site captures composed into a narrated product walkthrough.
+**Watch:** https://youtu.be/7Vu1Mt6JNOo (unlisted) · **file:** [`demo/payout-gap-demo.mp4`](demo/payout-gap-demo.mp4) — live-site captures composed into a narrated product walkthrough.
 
 - Narration: `scripts/make-narration.py` (edge-tts, `en-US-ChristopherNeural`, +10% rate).
 - Frames + edit: `scripts/build_video.py` (Pillow frames, subtle Ken Burns zoom, ffmpeg mux).

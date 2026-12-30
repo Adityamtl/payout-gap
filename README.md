@@ -8,7 +8,7 @@ it has a name: **basis risk**. Payout Gap X-rays 35 real seasons for a district,
 years a rainfall policy would miss — then redesigns the trigger before the season starts.
 
 - **Live demo:** https://adityamtl.github.io/payout-gap/
-- **Demo video (3:10, 1080p, narrated):** [`demo/payout-gap-demo.mp4`](demo/payout-gap-demo.mp4)
+- **Demo video (3:10, 1080p, narrated):** https://youtu.be/7Vu1Mt6JNOo (unlisted) · also in [`demo/payout-gap-demo.mp4`](demo/payout-gap-demo.mp4)
 - **Repository:** https://github.com/Adityamtl/payout-gap
 - **Built for:** Dev Winter of Creativity (Financial Technology & Economics; also Sustainability + Data Science)
 - **Data:** real ERA5-Land weather, 1990–2024, five semi-arid rainfed Indian districts — baked into the site, zero runtime APIs.
@@ -60,7 +60,9 @@ share of severe-year loss recovered, false-alarm share, and mean absolute basis 
 
 ## Demo video (3:10)
 
-[`demo/payout-gap-demo.mp4`](demo/payout-gap-demo.mp4) is a narrated walkthrough built entirely from captures of the live site plus real numbers computed by the app. It walks through: the problem → the 35-season X-ray → Kolar 2001 ("117% of normal rain, ₹0 payout, 25% modelled loss") → the same gap across districts (47 severe / 15 mostly missed / 8 normal-rain failures) → auto-design (Kolar 85/40: misses 4→2, premium ₹1,269→₹1,565) → method and limits.
+▶ **Watch:** https://youtu.be/7Vu1Mt6JNOo (unlisted) · [`demo/payout-gap-demo.mp4`](demo/payout-gap-demo.mp4) (39.6 MB, in-repo copy)
+
+The video is a narrated walkthrough built entirely from captures of the live site plus real numbers computed by the app. It walks through: the problem → the 35-season X-ray → Kolar 2001 ("117% of normal rain, ₹0 payout, 25% modelled loss") → the same gap across districts (47 severe / 15 mostly missed / 8 normal-rain failures) → auto-design (Kolar 85/40: misses 4→2, premium ₹1,269→₹1,565) → method and limits.
 
 - Script and shot list: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md)
 - Rebuild: `python scripts/make-narration.py && python scripts/build_video.py` (needs `edge-tts`, `ffmpeg`, `Pillow`; captures in `video/src/`).
