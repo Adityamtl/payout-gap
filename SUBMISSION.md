@@ -4,8 +4,10 @@ Everything below is ready to paste into the hackathon submission form.
 
 ## Quick fields
 
-- **Project title:** Payout Gap — An X-ray for Climate Insurance
+- **Project title (43/60 chars):** Payout Gap — An X-ray for Climate Insurance
+- **Elevator pitch (157/200 chars):** Climate insurance pays on rainfall, not harvests. See the bad years a policy misses across 35 real seasons — then redesign the trigger before farmers enroll.
 - **Tagline:** When the rains fail, does the payout arrive?
+- **Devpost thumbnail (3:2, 1200×800, JPG):** `screenshots/devpost-thumbnail.jpg`
 - **Primary domain/category:** Financial Technology & Economics
 - **Secondary domains:** Sustainability & Environmental Innovation; Data Science & Research; Social Impact & Public Innovation
 - **Live demo:** https://adityamtl.github.io/payout-gap/
