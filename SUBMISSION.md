@@ -15,6 +15,11 @@ Everything below is ready to paste into the hackathon submission form.
 - **Demo video (3:10, 1080p, narrated):** https://youtu.be/7Vu1Mt6JNOo (unlisted) · in-repo copy: https://github.com/Adityamtl/payout-gap/blob/main/demo/payout-gap-demo.mp4
 - **Screenshots:** `screenshots/01-hero.png` … `screenshots/06-barmer.png` (also embedded in the README)
 - **Tech:** React 19, TypeScript, Vite, hand-rolled SVG charts, custom CSS, Node data pipeline, Vitest, Python/Pillow/ffmpeg for the walkthrough video. No backend, no accounts, no tracking, no runtime APIs.
+- **About the project (paste-ready Markdown):** see `PROJECT_STORY.md`.
+- **Built with tags:** React 19, TypeScript, Vite, custom SVG, CSS, Node.js, Open-Meteo API, ERA5-Land, Vitest, GitHub Pages, Python, Pillow, FFmpeg, edge-tts.
+- **"Try it out" links:** live demo `https://adityamtl.github.io/payout-gap/` and source `https://github.com/Adityamtl/payout-gap`.
+- **Image gallery (upload up to 15):** `screenshots/01-hero.png`, `02-studio-xray.png`, `03-year-verdict.png`, `04-autodesign.png`, `05-kolar-2001.png`, `06-barmer.jpg`, `devpost-thumbnail.jpg`.
+- **Video demo link:** `https://youtu.be/7Vu1Mt6JNOo`.
 
 ## 30-word pitch
 
