@@ -153,6 +153,9 @@ export default function App() {
   const setExit = (v: number) => setTerms((t) => ({ ...t, exitPct: Math.min(v, t.triggerPct - 10) }));
 
   const runAutoDesign = () => setAutoResult(optimizePolicy(district.seasons, terms.sumInsuredInr));
+  const matchesOptimum = autoResult !== null
+    && autoResult.terms.triggerPct === terms.triggerPct
+    && autoResult.terms.exitPct === terms.exitPct;
 
   const downloadBrief = () => {
     const md = `# Payout Gap — policy stress-test brief
@@ -551,6 +554,12 @@ Method, data and limits: ${REPO_URL}
                 <div className="autodesign-result">
                   {autoResult ? (
                     <>
+                      {matchesOptimum && (
+                        <p className="autodesign-match">
+                          <CheckIcon size={15} />
+                          <span>Your current design already matches the auto-designed optimum for {district.name} — re-running searches the same 35 seasons, so it returns the same terms. Move a slider or switch district to see a different result.</span>
+                        </p>
+                      )}
                       <div className="table-scroll" style={{ width: '100%' }}>
                         <table className="compare-table">
                           <thead>
@@ -594,13 +603,15 @@ Method, data and limits: ${REPO_URL}
                         and missed disasters in the open. Choosing the weights is a policy decision; Payout Gap
                         gives you 35 seasons of evidence to make it with.
                       </p>
-                      <button type="button" className="btn btn-secondary"
-                        onClick={() => {
-                          setTerms({ ...autoResult.terms, sumInsuredInr: terms.sumInsuredInr });
-                          setAutoResult(null);
-                        }}>
-                        Apply auto-designed terms <ArrowUpIcon size={15} />
-                      </button>
+                      {!matchesOptimum && (
+                        <button type="button" className="btn btn-secondary"
+                          onClick={() => {
+                            setTerms({ ...autoResult.terms, sumInsuredInr: terms.sumInsuredInr });
+                            setAutoResult(null);
+                          }}>
+                          Apply auto-designed terms <ArrowUpIcon size={15} />
+                        </button>
+                      )}
                     </>
                   ) : (
                     <div className="spec-list">
