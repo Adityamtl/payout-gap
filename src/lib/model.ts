@@ -260,22 +260,38 @@ export function evaluatePolicy(seasons: Season[], terms: PolicyTerms): PolicyMet
 }
 
 /**
- * Grid-search trigger/exit minimising the mean absolute basis gap.
+ * Optimizer objective: mean absolute basis gap plus a penalty on the share
+ * of severe-loss years mostly missed. Minimising the average gap alone can
+ * "improve" a policy while missing more disasters (it favours cheap, narrow
+ * triggers) — the blend prices missed disasters into the search.
+ * Weight 0.10: missing every severe year adds 0.10, comparable to the full
+ * range of mean gaps (roughly 0.05–0.20) seen across candidate designs.
+ */
+export function optimizerScore(m: PolicyMetrics): number {
+  const missRate = m.severeYears > 0 ? m.severeMissed / m.severeYears : 0;
+  return m.meanAbsGap + 0.1 * missRate;
+}
+
+/**
+ * Grid-search trigger/exit minimising optimizerScore.
  * Tie-break: lower indicative premium, then fewer missed severe years.
  */
 export function optimizePolicy(seasons: Season[], sumInsuredInr: number): PolicyMetrics {
   let best: PolicyMetrics | null = null;
+  let bestScore = Infinity;
   for (let trigger = 55; trigger <= 105; trigger += 5) {
     for (let exit = Math.max(10, trigger - 45); exit <= trigger - 10; exit += 5) {
       const m = evaluatePolicy(seasons, { triggerPct: trigger, exitPct: exit, sumInsuredInr });
+      const score = optimizerScore(m);
       if (
         best === null ||
-        m.meanAbsGap < best.meanAbsGap - 1e-9 ||
-        (Math.abs(m.meanAbsGap - best.meanAbsGap) <= 1e-9 &&
+        score < bestScore - 1e-9 ||
+        (Math.abs(score - bestScore) <= 1e-9 &&
           (m.indicativePremiumInr < best.indicativePremiumInr ||
             (m.indicativePremiumInr === best.indicativePremiumInr && m.severeMissed < best.severeMissed)))
       ) {
         best = m;
+        bestScore = score;
       }
     }
   }

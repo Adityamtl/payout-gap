@@ -438,8 +438,9 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
                     <h3>3 · Let the data redesign the trigger</h3>
                     <p>
                       Grid-search {`trigger × exit`} combinations against all 35 seasons and keep the design
-                      that minimises the mean basis gap (tie-break: cheaper premium). This is the moment a
-                      cooperative, NGO or insurer would run <em>before</em> enrolling a single farmer.
+                      minimising a blended score: mean basis gap <strong>plus</strong> a penalty for severe
+                      years missed (cheap triggers can look good on average while missing disasters). This is
+                      the moment a cooperative, NGO or insurer would run <em>before</em> enrolling a single farmer.
                     </p>
                     <button type="button" className="btn btn-amber" onClick={runAutoDesign}>
                       ⚡ Auto-design for {district.name}
@@ -472,9 +473,11 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
                           </tbody>
                         </table>
                         <p style={{ marginTop: 14 }}>
-                          Reading it honestly: the auto-design trades premium for protection. Whether that trade
-                          is worth it is a policy decision — Payout Gap’s job is to price the trade in the open,
-                          with 35 seasons of evidence.
+                          Reading it honestly: no trigger redesign eliminates basis risk — timing losses (like a
+                          dry spell at flowering under a near-normal rain total) are invisible to <em>any</em>{' '}
+                          seasonal-total trigger. The auto-design prices the trade-off between premium, average
+                          gap and missed disasters in the open; choosing the weights is a policy decision, and
+                          Payout Gap gives you 35 seasons of evidence to make it with.
                         </p>
                         <button type="button" className="btn btn-primary"
                           onClick={() => { setTerms({ ...autoResult.terms, sumInsuredInr: terms.sumInsuredInr }); setAutoResult(null); }}>
@@ -536,7 +539,7 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
                   <ul>
                     <li>Payout fraction is linear between trigger and exit (% of normal rain) — shown verbatim in the Studio.</li>
                     <li><strong>Severe year</strong> = modelled loss ≥ 20%. <strong>Missed</strong> = payout covers &lt; 50% of modelled loss.</li>
-                    <li>Indicative premium = mean historical payout × 1.20 loading. Optimizer minimises mean |payout − loss| over a trigger×exit grid.</li>
+                    <li>Indicative premium = mean historical payout × 1.20 loading. The optimizer minimises mean |payout − loss| + 0.10 × (share of severe years missed) over a trigger×exit grid — documented in <code>optimizerScore</code>.</li>
                   </ul>
                 </article>
               </div>

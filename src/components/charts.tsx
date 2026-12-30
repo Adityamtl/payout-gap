@@ -37,7 +37,7 @@ export function RainPrint({
       ))}
       <line x1={padL} x2={W - 12} y1={y(triggerPct)} y2={y(triggerPct)}
         stroke="#f2b04e" strokeWidth="1.6" strokeDasharray="7 4" />
-      <text x={W - 14} y={y(triggerPct) - 6} textAnchor="end" fontSize="11.5" fontWeight="700" fill="#f2b04e">
+      <text x={padL + 4} y={y(triggerPct) - 6} fontSize="11.5" fontWeight="700" fill="#f2b04e">
         trigger {triggerPct}%
       </text>
       {seasons.map((s, i) => {

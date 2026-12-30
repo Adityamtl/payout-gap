@@ -5,6 +5,7 @@ import {
   evaluatePolicy,
   median,
   optimizePolicy,
+  optimizerScore,
   payoutFraction,
   reproductiveDrySpell,
   runWaterBalance,
@@ -144,14 +145,21 @@ describe('evaluatePolicy', () => {
 });
 
 describe('optimizePolicy', () => {
-  it('finds a policy with gap no worse than the default', () => {
+  it('finds a policy whose blended score beats the default design', () => {
     const seasons = Array.from({ length: 20 }, (_, i) =>
       fakeSeason(2000 + i, 55 + ((i * 37) % 70), 0.1 + ((i * 29) % 50) / 100),
     );
     const best = optimizePolicy(seasons, 20000);
     const fallback = evaluatePolicy(seasons, { triggerPct: 80, exitPct: 50, sumInsuredInr: 20000 });
-    expect(best.meanAbsGap).toBeLessThanOrEqual(fallback.meanAbsGap + 1e-9);
+    expect(optimizerScore(best)).toBeLessThanOrEqual(optimizerScore(fallback) + 1e-9);
     expect(best.terms.exitPct).toBeLessThan(best.terms.triggerPct);
+  });
+
+  it('penalises missed severe years in the score', () => {
+    const base = evaluatePolicy([fakeSeason(2000, 60, 0.4)], { triggerPct: 80, exitPct: 50, sumInsuredInr: 20000 });
+    const missedAll = evaluatePolicy([fakeSeason(2000, 95, 0.4)], { triggerPct: 80, exitPct: 50, sumInsuredInr: 20000 });
+    expect(missedAll.severeMissed).toBe(1);
+    expect(optimizerScore(missedAll)).toBeGreaterThan(optimizerScore(base));
   });
 });
 
