@@ -377,13 +377,24 @@ input[type='range']:focus-visible { outline: 2px solid var(--forest); outline-of
 .compare-table .row-highlight td { font-weight: 500; }
 .compare-table .win { color: var(--forest-dark); font-weight: 600; }
 .compare-table .lose { color: var(--brick); font-weight: 600; }
-.autodesign-match {
-  display: flex; align-items: flex-start; gap: 9px; width: 100%;
-  margin-bottom: 16px; padding: 11px 13px;
-  background: var(--forest-soft); border: 1px solid #cfe2d9; border-radius: 9px;
-  font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--forest-dark);
+.autodesign-match,
+.autodesign-status {
+  display: flex; align-items: flex-start; gap: 9px;
+  font-size: 13px; font-weight: 500; line-height: 1.55;
 }
-.autodesign-match svg { flex: none; margin-top: 2px; }
+.autodesign-match {
+  width: 100%; margin-bottom: 16px; padding: 11px 13px;
+  background: var(--forest-soft); border: 1px solid #cfe2d9; border-radius: 9px;
+  color: var(--forest-dark);
+}
+.autodesign-status {
+  width: 100%; padding: 11px 13px;
+  background: #f7f5f0; border: 1px solid var(--line); border-radius: 9px;
+  color: var(--muted);
+}
+.autodesign-status strong { color: var(--ink); font-weight: 600; }
+.autodesign-match svg,
+.autodesign-status svg { flex: none; margin-top: 2px; color: var(--forest); }
 .autodesign-note { margin: 14px 0 16px; font-size: 13px; line-height: 1.62; color: var(--muted); }
 .autodesign-note em { color: var(--text); }
 .autodesign-result .btn { height: 40px; padding: 0 15px; font-size: 13.5px; }

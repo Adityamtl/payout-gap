@@ -540,9 +540,20 @@ Method, data and limits: ${REPO_URL}
                     farmer.
                   </p>
                   <div className="autodesign-actions">
-                    <button type="button" className="btn btn-primary" onClick={runAutoDesign}>
-                      <SlidersIcon size={16} /> {autoResult ? `Re-run for ${district.name}` : `Auto-design for ${district.name}`}
-                    </button>
+                    {autoResult ? (
+                      <p className="autodesign-status">
+                        <CheckIcon size={15} />
+                        <span>
+                          Search complete — 81 designs checked across 35 seasons. Best fit for {district.name}:{' '}
+                          <strong>{autoResult.terms.triggerPct}% trigger / {autoResult.terms.exitPct}% exit</strong>.
+                          Move a slider to compare a different design, or switch district for a fresh search.
+                        </span>
+                      </p>
+                    ) : (
+                      <button type="button" className="btn btn-primary" onClick={runAutoDesign}>
+                        <SlidersIcon size={16} /> Auto-design for {district.name}
+                      </button>
+                    )}
                     {worstMissed.length > 0 && (
                       <p className="worst-note">
                         Worst uncovered severe years here: {worstMissed.map(({ s }) => String(s.year)).join(' · ')}.
@@ -557,7 +568,7 @@ Method, data and limits: ${REPO_URL}
                       {matchesOptimum && (
                         <p className="autodesign-match">
                           <CheckIcon size={15} />
-                          <span>Your current design already matches the auto-designed optimum for {district.name} — re-running searches the same 35 seasons, so it returns the same terms. Move a slider or switch district to see a different result.</span>
+                          <span>This is now your live policy — it matches the auto-designed optimum for {district.name} on all 35 seasons. Move a slider to explore a different design; the comparison updates live.</span>
                         </p>
                       )}
                       <div className="table-scroll" style={{ width: '100%' }}>
@@ -607,7 +618,6 @@ Method, data and limits: ${REPO_URL}
                         <button type="button" className="btn btn-secondary"
                           onClick={() => {
                             setTerms({ ...autoResult.terms, sumInsuredInr: terms.sumInsuredInr });
-                            setAutoResult(null);
                           }}>
                           Apply auto-designed terms <ArrowUpIcon size={15} />
                         </button>
