@@ -29,7 +29,7 @@ import {
 const DEFAULT_TERMS: PolicyTerms = { triggerPct: 80, exitPct: 50, sumInsuredInr: 20000 };
 
 const REPO_URL = 'https://github.com/Adityamtl/payout-gap';
-const VIDEO_URL = 'https://youtu.be/7Vu1Mt6JNOo';
+const VIDEO_URL = 'https://youtu.be/xwBqOJYzjE8';
 
 const C = {
   forest: '#2A7A66',

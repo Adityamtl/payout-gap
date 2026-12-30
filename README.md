@@ -8,20 +8,10 @@ it has a name: **basis risk**. Payout Gap X-rays 35 real seasons for a district,
 years a rainfall policy would miss — then redesigns the trigger before the season starts.
 
 - **Live demo:** https://adityamtl.github.io/payout-gap/
-- **Demo video (3:10, 1080p, narrated):** https://youtu.be/7Vu1Mt6JNOo (unlisted) · also in [`demo/payout-gap-demo.mp4`](demo/payout-gap-demo.mp4)
+- **Demo video (narrated walkthrough):** https://youtu.be/xwBqOJYzjE8
 - **Repository:** https://github.com/Adityamtl/payout-gap
 - **Built for:** Dev Winter of Creativity (Financial Technology & Economics; also Sustainability + Data Science)
 - **Data:** real ERA5-Land weather, 1990–2024, five semi-arid rainfed Indian districts — baked into the site, zero runtime APIs.
-
-<p align="center">
-  <img src="screenshots/02-studio-xray.png" alt="Payout Gap Policy Studio: Kolar's 35 seasons of modelled loss vs policy payout" width="820" />
-</p>
-
-| Hero & live rain print | Kolar's worst missed year (2002) | Auto-designer |
-|---|---|---|
-| ![Hero](screenshots/01-hero.png) | ![Kolar 2002 verdict](screenshots/03-year-verdict.png) | ![Auto-designer](screenshots/04-autodesign.png) |
-
-More captures in `screenshots/`: `05-kolar-2001.png` (near-normal rain, ₹0 payout, 25% modelled loss + daily soil-water chart) and `06-barmer.png` (the same gap in the Thar desert).
 
 ## The problem, in numbers (computed from the app's own dataset)
 
@@ -55,18 +45,14 @@ share of severe-year loss recovered, false-alarm share, and mean absolute basis 
 1. Open the live demo — Kolar is preselected, with its worst-gap year (2002) already open.
 2. Read the 2002 verdict, then look at its daily chart: normal-ish rain total, soil water near zero at flowering.
 3. Drag the **trigger** slider up/down and watch the X-ray, KPIs and hero rain-print update.
-4. Click **⚡ Auto-design for Kolar** → trigger 85% / exit 40%, severe misses **4 → 2**, premium ₹1,269 → ₹1,565/ha.
+4. Click **Auto-design for Kolar** → trigger 85% / exit 40%, severe misses **4 → 2**, premium ₹1,269 → ₹1,565/ha.
 5. Download the stress-test brief or print the policy card.
 
-## Demo video (3:10)
+## Demo video
 
-▶ **Watch:** https://youtu.be/7Vu1Mt6JNOo (unlisted) · [`demo/payout-gap-demo.mp4`](demo/payout-gap-demo.mp4) (39.6 MB, in-repo copy)
+**Watch:** https://youtu.be/xwBqOJYzjE8
 
-The video is a narrated walkthrough built entirely from captures of the live site plus real numbers computed by the app. It walks through: the problem → the 35-season X-ray → Kolar 2001 ("117% of normal rain, ₹0 payout, 25% modelled loss") → the same gap across districts (47 severe / 15 mostly missed / 8 normal-rain failures) → auto-design (Kolar 85/40: misses 4→2, premium ₹1,269→₹1,565) → method and limits.
-
-- Script and shot list: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md)
-- Rebuild: `python scripts/make-narration.py && python scripts/build_video.py` (needs `edge-tts`, `ffmpeg`, `Pillow`; captures in `video/src/`).
-- Narration is synthetic (edge-tts, `en-US-ChristopherNeural`), generated from the script in this repo; no voice cloning or third-party music.
+The narrated walkthrough covers: the problem → the 35-season X-ray → Kolar 2001 ("117% of normal rain, ₹0 payout, 25% modelled loss") → the same gap across districts (47 severe / 15 mostly missed / 8 normal-rain failures) → auto-design (Kolar 85/40: misses 4→2, premium ₹1,269→₹1,565) → method and limits. Narration is synthetic (edge-tts, `en-US-ChristopherNeural`); no voice cloning or third-party music.
 
 ## Run locally
 
@@ -137,23 +123,20 @@ Deployed on GitHub Pages (`gh-pages` branch, relative asset paths).
 payout-gap/
 ├── index.html                 # entry + meta / Open Graph
 ├── scripts/
-│   ├── fetch-data.mjs         # reproducible ERA5 → districts.json pipeline
-│   ├── make-narration.py      # demo video narration (edge-tts)
-│   ├── build_video.py         # composed 1080p walkthrough from live-site captures
-│   └── make_og.py             # social preview card (public/og.jpg)
+│   └── fetch-data.mjs         # reproducible ERA5 → districts.json pipeline
 ├── src/
 │   ├── App.tsx                # studio, X-ray, verdicts, auto-designer, brief/print
 │   ├── components/charts.tsx  # RainPrint, XrayChart, YearChart (SVG)
+│   ├── components/icons.tsx   # line icon set
 │   ├── lib/model.ts           # water balance, payout, metrics, optimizer (pure)
 │   ├── lib/model.test.ts      # 16 unit tests
 │   ├── lib/data.ts            # typed loader over the baked dataset
-│   └── data/districts.json    # GENERATED baked dataset (npm run data)
+│   ├── data/districts.json    # GENERATED baked dataset (npm run data)
+│   ├── index.css              # design system
+│   └── main.tsx               # app entry
 ├── public/og.jpg              # 1200×630 social card
-├── demo/payout-gap-demo.mp4   # 3:10 narrated walkthrough (39.6 MB)
-├── video/                     # local build intermediates (git-ignored)
-├── screenshots/               # submission screenshots
-├── VIDEO_SCRIPT.md            # shot list + narration
-└── SUBMISSION.md              # ready-to-paste hackathon submission packet
+├── README.md
+└── LICENSE
 ```
 
 ## Disclosure & credits
