@@ -12,8 +12,34 @@ import {
   type Season,
 } from './lib/model';
 import { RainPrint, XrayChart, YearChart } from './components/charts';
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  DownloadIcon,
+  DropIcon,
+  GitHubIcon,
+  PrintIcon,
+  SigmaIcon,
+  SlidersIcon,
+  SproutIcon,
+} from './components/icons';
 
 const DEFAULT_TERMS: PolicyTerms = { triggerPct: 80, exitPct: 50, sumInsuredInr: 20000 };
+
+const REPO_URL = 'https://github.com/Adityamtl/payout-gap';
+const VIDEO_URL = 'https://youtu.be/7Vu1Mt6JNOo';
+
+const C = {
+  forest: '#2A7A66',
+  clay: '#D2A27C',
+  brick: '#B4472F',
+  soil: '#A9633A',
+  rain: '#8FB8AD',
+  demand: '#98A19C',
+  flower: '#F6EEE5',
+};
 
 // Portfolio-wide headline numbers, computed from the baked dataset with a
 // typical default policy (trigger 80% / exit 50%) across all five districts.
@@ -39,6 +65,7 @@ function worstGapYear(districtId: string, terms: PolicyTerms): number {
 
 function verdictFor(season: Season, terms: PolicyTerms, minSoilFlowering: number): {
   tone: 'bad' | 'warn' | 'good';
+  label: string;
   title: string;
   body: string;
 } {
@@ -51,6 +78,7 @@ function verdictFor(season: Season, terms: PolicyTerms, minSoilFlowering: number
   if (missed && season.rainPctOfNormal >= 85) {
     return {
       tone: 'bad',
+      label: 'Basis gap · timing',
       title: `${season.year}: plenty of rain on paper, failure in the field`,
       body: `Seasonal rain looks deceptively normal (${rainWord}), so a rainfall-total policy pays ₹0–${formatINR(pay)}. But the crop didn't experience a seasonal total — it experienced timing. ${timing} The water-balance model puts the loss at ${Math.round(season.lossPct * 100)}% (${formatINR(loss)}/ha). This is basis risk: the gap between what the index measured and what the farmer lost.`,
     };
@@ -58,6 +86,7 @@ function verdictFor(season: Season, terms: PolicyTerms, minSoilFlowering: number
   if (missed) {
     return {
       tone: 'bad',
+      label: 'Basis gap · missed',
       title: `${season.year}: a bad year the policy mostly slept through`,
       body: `Rain fell short (${rainWord}) and the crop-model loss reached ${Math.round(season.lossPct * 100)}% (${formatINR(loss)}/ha) — yet this policy paid only ${formatINR(pay)}/ha. ${timing} Raise the trigger (or narrow the trigger–exit band) in the Studio and watch ${season.year} change colour.`,
     };
@@ -65,6 +94,7 @@ function verdictFor(season: Season, terms: PolicyTerms, minSoilFlowering: number
   if (severe) {
     return {
       tone: 'good',
+      label: 'Severe year · covered',
       title: `${season.year}: a severe year — and the policy showed up`,
       body: `Rain came in at ${rainWord}. The model estimates a ${Math.round(season.lossPct * 100)}% loss (${formatINR(loss)}/ha) and the policy paid ${formatINR(pay)}/ha automatically, with no claim form and no loss adjuster. Covering ${Math.round((pay / Math.max(loss, 1)) * 100)}% of the modelled loss is what basis risk looks like when it is small.`,
     };
@@ -72,12 +102,14 @@ function verdictFor(season: Season, terms: PolicyTerms, minSoilFlowering: number
   if (pay > 0 && season.lossPct < 0.1) {
     return {
       tone: 'warn',
+      label: 'False alarm',
       title: `${season.year}: the policy paid, though the crop was mostly fine`,
       body: `Rain was low (${rainWord}) so the index triggered a ${formatINR(pay)}/ha payout — but the modelled loss was only ${Math.round(season.lossPct * 100)}% (${formatINR(loss)}/ha). These false alarms are the premium's other leak: money paid in good years is money loaded into next year's premium.`,
     };
   }
   return {
     tone: 'good',
+    label: 'Ordinary season',
     title: `${season.year}: an ordinary season, correctly left alone`,
     body: `Rainfall was ${rainWord} and the modelled loss was small (${Math.round(season.lossPct * 100)}%, ${formatINR(loss)}/ha). The policy paid ${formatINR(pay)}/ha. ${timing} Most seasons should look like this — the test of an index policy is what happens in the red years above.`,
   };
@@ -149,7 +181,7 @@ ${verdict.title} — ${verdict.body}
 
 ---
 Educational stress-test tool. Modelled loss is a transparent water-balance *proxy*, not measured farm yield. Gridded reanalysis rainfall is not a farm rain gauge. This is not insurance advice or a rate filing.
-Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). Methods and limits: see the project README.
+Method, data and limits: ${REPO_URL}
 `;
     const blob = new Blob([md], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
@@ -167,20 +199,26 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
     <>
       <div className="app-shell">
         <header className="site-header">
-          <div className="wrap">
-            <a className="brand" href="#top">
-              <span className="brand-mark" aria-hidden="true">💧</span>
-              <span>
-                <span className="brand-name">Payout<span>Gap</span></span>
-                <span className="brand-sub" style={{ display: 'block' }}>An X-ray for climate insurance</span>
-              </span>
+          <div className="wrap header-inner">
+            <a className="brand" href="#top" aria-label="Payout Gap — home">
+              <svg className="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+                <rect width="28" height="28" rx="7" fill="#1F6B58" />
+                <rect x="7" y="7.4" width="14" height="3.4" rx="1.3" fill="#F6F4EE" />
+                <rect x="7" y="12.3" width="5.5" height="3.4" rx="1.1" fill="#D2A27C" />
+                <rect x="7" y="17.2" width="9.5" height="3.4" rx="1.3" fill="#F6F4EE" />
+              </svg>
+              <span className="brand-name">Payout Gap</span>
+              <span className="brand-tag">Climate insurance stress-test</span>
             </a>
             <nav className="site-nav" aria-label="Sections">
               <a href="#problem">The problem</a>
               <a href="#studio">Policy Studio</a>
               <a href="#method">Method &amp; limits</a>
             </nav>
-            <span className="hackathon-chip">Dev Winter of Creativity</span>
+            <a className="header-link" href={REPO_URL} target="_blank" rel="noreferrer">
+              <GitHubIcon size={17} />
+              <span>Source</span>
+            </a>
           </div>
         </header>
 
@@ -188,81 +226,93 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
           {/* ---------- Hero ---------- */}
           <section className="hero">
             <div className="wrap hero-grid">
-              <div>
-                <span className="hero-eyebrow">🌧️ Parametric insurance · climate risk · fintech</span>
-                <h1>When the rains fail, does the <span className="hl">payout</span> arrive?</h1>
+              <div className="hero-copy">
+                <p className="eyebrow"><span className="eyebrow-dot" />Parametric insurance · India · 1990–2024</p>
+                <h1>When the rains fail, <br />does the <span className="hl">payout</span> arrive?</h1>
                 <p className="hero-lede">
                   Climate insurance promises to pay farmers when the weather turns — no claim forms, no loss
                   adjusters. But many policies pay on a <strong>rainfall number</strong>, not on the harvest.
-                  In the years that mismatch hurts most, it has a name: <strong>basis risk</strong>.
-                  Payout Gap X-rays 35 real seasons for a district, shows exactly which bad years a policy
-                  would miss — then redesigns the trigger before the season starts.
+                  The years that mismatch hurts most have a name: <strong>basis risk</strong>. Payout Gap
+                  X-rays 35 real seasons for a district, shows exactly which bad years a policy would miss,
+                  then redesigns the trigger before the season starts.
                 </p>
                 <div className="hero-cta">
-                  <a className="btn btn-primary" href="#studio">X-ray a policy ↓</a>
-                  <a className="btn btn-ghost" href="#method">How the model works</a>
+                  <a className="btn btn-primary" href="#studio">Open the Policy Studio <ArrowDownIcon size={16} /></a>
+                  <a className="btn btn-quiet" href="#method">How the model works <ArrowRightIcon size={16} /></a>
                 </div>
                 <div className="hero-stats">
-                  <div className="hero-stat"><b>35</b><span>seasons per district</span></div>
-                  <div className="hero-stat"><b>5</b><span>semi-arid districts</span></div>
-                  <div className="hero-stat"><b>1990–2024</b><span>real ERA5 weather</span></div>
-                  <div className="hero-stat"><b>0</b><span>APIs at runtime — baked data</span></div>
+                  <div><b>35</b><span>seasons per district</span></div>
+                  <div><b>5</b><span>semi-arid districts</span></div>
+                  <div><b>1990–2024</b><span>ERA5-Land weather</span></div>
+                  <div><b>0</b><span>runtime APIs</span></div>
                 </div>
               </div>
-              <div className="rainprint-card">
-                <h3>{district.name} — 35 seasons of rain</h3>
-                <p className="rainprint-sub">
-                  Kharif rainfall as % of the {NORMAL_PERIOD.split(' ')[0]} normal ({district.rainNormalMm} mm).
-                  The dashed line is <em>your</em> trigger from the Studio below.
+
+              <aside className="panel hero-chart" aria-label="Seasonal rainfall history">
+                <div className="panel-head">
+                  <div>
+                    <p className="micro">Rainfall history · {district.name}</p>
+                    <h2 className="panel-title">35 seasons of rain</h2>
+                  </div>
+                  <span className="chip">{district.crop}</span>
+                </div>
+                <p className="panel-sub">
+                  Kharif rain as % of the {NORMAL_PERIOD.split(' ')[0]} normal ({district.rainNormalMm} mm).
+                  The dashed line is your trigger from the Studio.
                 </p>
-                <RainPrint seasons={district.seasons} triggerPct={terms.triggerPct} selectedYear={selectedYear} />
-                <div className="rainprint-legend">
-                  <span><i style={{ background: '#2dd4bf' }} />policy would pay</span>
-                  <span><i style={{ background: '#6483ad' }} />no payout</span>
-                  <span><i style={{ background: 'transparent', border: '2px solid #f87171' }} />severe loss despite rain at/above trigger</span>
+                <div className="chart-scroll rain">
+                  <RainPrint seasons={district.seasons} triggerPct={terms.triggerPct} selectedYear={selectedYear} />
                 </div>
-              </div>
+                <div className="legend hero-legend">
+                  <span><i style={{ background: C.forest }} />policy pays</span>
+                  <span><i style={{ background: '#D3DAD5' }} />no payout</span>
+                  <span><i className="swatch-outline" style={{ borderColor: C.brick, background: '#F0DDD2' }} />severe loss, rain above trigger</span>
+                </div>
+              </aside>
             </div>
           </section>
 
           {/* ---------- Problem ---------- */}
           <section className="section" id="problem">
             <div className="wrap">
-              <div className="section-head">
-                <span className="kicker">The problem</span>
-                <h2>Insurance that pays on weather, <span className="accent">not on harvests</span></h2>
-                <p>
+              <div className="section-split">
+                <div className="section-head">
+                  <p className="eyebrow"><span className="eyebrow-index">01</span>The problem</p>
+                  <h2>Insurance that pays on weather, not on harvests.</h2>
+                </div>
+                <p className="section-aside">
                   Index insurance is a brilliant idea with a known flaw: the index can look fine while the crop
-                  fails — rain that arrives too late, a dry spell at flowering, a total that hides terrible
-                  timing. Farmers who paid premiums and got nothing stop trusting the product. Payout Gap makes
-                  that gap visible, season by season, district by district.
+                  fails — rain that arrives too late, a dry spell at flowering, a seasonal total that hides
+                  terrible timing. Farmers who paid premiums and got nothing stop trusting the product.
+                  Payout Gap makes that gap visible, season by season, district by district.
                 </p>
               </div>
-              <div className="problem-strip">
-                <article className="problem-card">
-                  <span className="num">{PORTFOLIO.severe}</span>
-                  <h3>severe-loss seasons in 35 years × 5 districts</h3>
+
+              <div className="finding-grid">
+                <article className="finding">
+                  <p className="finding-num">{PORTFOLIO.severe}<span> / {PORTFOLIO.seasons}</span></p>
+                  <h3>Severe-loss seasons in 35 years across five districts</h3>
                   <p>
-                    Our transparent soil-water model flags {PORTFOLIO.severe} of {PORTFOLIO.seasons} seasons
+                    A transparent soil-water model flags {PORTFOLIO.severe} of {PORTFOLIO.seasons} district-seasons
                     (1990–2024) with a modelled loss of 20% or more for rainfed groundnut, bajra, ragi and tur.
                   </p>
                 </article>
-                <article className="problem-card">
-                  <span className="num">{PORTFOLIO.missed}</span>
-                  <h3>of them a typical policy mostly misses</h3>
+                <article className="finding">
+                  <p className="finding-num finding-brick">{PORTFOLIO.missed}<span> severe years</span></p>
+                  <h3>A typical policy mostly misses them</h3>
                   <p>
-                    Under a common default design (pays below 80% of normal rain, full payout at 50%),{' '}
-                    {PORTFOLIO.missed} severe seasons recover less than half their modelled loss — computed live
+                    Under a common default design — pays below 80% of normal rain, full payout at 50% —{' '}
+                    {PORTFOLIO.missed} severe seasons recover less than half their modelled loss, computed live
                     from the same dataset you are about to explore.
                   </p>
                 </article>
-                <article className="problem-card">
-                  <span className="num">{PORTFOLIO.timingStories}</span>
-                  <h3>“normal rain, failed crop” years</h3>
+                <article className="finding">
+                  <p className="finding-num finding-clay">{PORTFOLIO.timingStories}<span> seasons</span></p>
+                  <h3>“Normal rain, failed crop” years</h3>
                   <p>
                     In {PORTFOLIO.timingStories} severe seasons, total rainfall was at least 85% of normal. A
-                    seasonal-total trigger cannot see them coming. Timing can — if you model the water, not
-                    just the total.
+                    seasonal-total trigger cannot see them coming. Timing can — if you model the water, not just
+                    the total.
                   </p>
                 </article>
               </div>
@@ -270,11 +320,11 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
           </section>
 
           {/* ---------- Studio ---------- */}
-          <section className="section" id="studio" style={{ background: 'var(--paper-2)', paddingTop: 20 }}>
+          <section className="section section-band" id="studio">
             <div className="wrap">
               <div className="section-head">
-                <span className="kicker">Policy Studio</span>
-                <h2>Design the policy, <span className="accent">watch 35 seasons answer</span></h2>
+                <p className="eyebrow"><span className="eyebrow-index">02</span>Policy Studio</p>
+                <h2>Design the policy. Watch 35 seasons answer.</h2>
                 <p>
                   Pick a district, slide the trigger and exit, and every season from 1990 to 2024 is re-priced
                   instantly against modelled crop loss. Click any year to see <em>why</em> the payout did or
@@ -283,103 +333,125 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
               </div>
 
               <div className="studio-grid">
-                <div className="panel" aria-label="Policy controls">
-                  <h3>1 · Choose a district</h3>
-                  <p className="hint">{district.cropNote}</p>
-                  <div className="district-list" role="group" aria-label="District">
-                    {DISTRICTS.map((d) => (
-                      <button key={d.id} type="button" className="district-btn"
-                        aria-pressed={d.id === districtId} onClick={() => setDistrictId(d.id)}>
-                        <span>
-                          <span className="d-name">{d.name}</span>
-                          <span className="d-meta">{d.state} · {d.crop}</span>
-                        </span>
-                        <span className="d-rain">
-                          <b>{d.rainNormalMm} mm</b>
-                          <span>normal rain</span>
-                        </span>
-                      </button>
-                    ))}
+                <aside className="panel controls" aria-label="Policy controls">
+                  <div className="control-block">
+                    <div className="step-head">
+                      <span className="step-no">1</span>
+                      <h3>Choose a district</h3>
+                    </div>
+                    <p className="hint">{district.cropNote}</p>
+                    <div className="district-list" role="group" aria-label="District">
+                      {DISTRICTS.map((d) => {
+                        const active = d.id === districtId;
+                        return (
+                          <button key={d.id} type="button" className="district-btn"
+                            aria-pressed={active} onClick={() => setDistrictId(d.id)}>
+                            <span className="district-main">
+                              <span className="d-name">
+                                {d.name}
+                                {active && <CheckIcon size={14} />}
+                              </span>
+                              <span className="d-meta">{d.state} · {d.crop}</span>
+                            </span>
+                            <span className="d-rain">
+                              <b>{d.rainNormalMm} mm</b>
+                              <span>normal</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <h3>2 · Set the rainfall trigger</h3>
-                  <p className="hint">Percent of normal ({NORMAL_PERIOD}) Kharif rainfall.</p>
-                  <div className="control">
-                    <div className="control-head">
-                      <label htmlFor="trigger">Trigger — payouts start below</label>
-                      <span className="control-value">{terms.triggerPct}%</span>
+                  <div className="control-block">
+                    <div className="step-head">
+                      <span className="step-no">2</span>
+                      <h3>Set the rainfall trigger</h3>
                     </div>
-                    <input id="trigger" type="range" min={55} max={105} step={1} value={terms.triggerPct}
-                      style={sliderFill(terms.triggerPct, 55, 105)}
-                      onChange={(e) => setTrigger(Number(e.target.value))} />
-                    <p className="help">Higher trigger = pays more often (and costs more). Lower = cheaper, but misses more bad years.</p>
-                  </div>
-                  <div className="control">
-                    <div className="control-head">
-                      <label htmlFor="exit">Exit — full payout at/below</label>
-                      <span className="control-value">{terms.exitPct}%</span>
+                    <p className="hint">Percent of normal ({NORMAL_PERIOD}) Kharif rainfall.</p>
+                    <div className="control">
+                      <div className="control-head">
+                        <label htmlFor="trigger">Trigger — payouts start below</label>
+                        <output htmlFor="trigger" className="control-value">{terms.triggerPct}%</output>
+                      </div>
+                      <input id="trigger" type="range" min={55} max={105} step={1} value={terms.triggerPct}
+                        style={sliderFill(terms.triggerPct, 55, 105)}
+                        onChange={(e) => setTrigger(Number(e.target.value))} />
+                      <p className="help">Higher trigger = pays more often (and costs more). Lower = cheaper, but misses more bad years.</p>
                     </div>
-                    <input id="exit" type="range" min={10} max={95} step={1} value={terms.exitPct}
-                      style={sliderFill(terms.exitPct, 10, 95)}
-                      onChange={(e) => setExit(Number(e.target.value))} />
-                    <p className="help">The trigger→exit band controls how fast payouts ramp up as rain fails.</p>
-                  </div>
-                  <div className="control">
-                    <div className="control-head">
-                      <label htmlFor="sum">Sum insured</label>
-                      <span className="control-value">{formatINR(terms.sumInsuredInr)}/ha</span>
+                    <div className="control">
+                      <div className="control-head">
+                        <label htmlFor="exit">Exit — full payout at or below</label>
+                        <output htmlFor="exit" className="control-value">{terms.exitPct}%</output>
+                      </div>
+                      <input id="exit" type="range" min={10} max={95} step={1} value={terms.exitPct}
+                        style={sliderFill(terms.exitPct, 10, 95)}
+                        onChange={(e) => setExit(Number(e.target.value))} />
+                      <p className="help">The trigger → exit band controls how fast payouts ramp up as rain fails.</p>
                     </div>
-                    <input id="sum" type="range" min={5000} max={60000} step={1000} value={terms.sumInsuredInr}
-                      style={sliderFill(terms.sumInsuredInr, 5000, 60000)}
-                      onChange={(e) => setTerms((t) => ({ ...t, sumInsuredInr: Number(e.target.value) }))} />
-                    <p className="help">Roughly the value of the crop at risk per hectare.</p>
+                    <div className="control">
+                      <div className="control-head">
+                        <label htmlFor="sum">Sum insured</label>
+                        <output htmlFor="sum" className="control-value">{formatINR(terms.sumInsuredInr)}/ha</output>
+                      </div>
+                      <input id="sum" type="range" min={5000} max={60000} step={1000} value={terms.sumInsuredInr}
+                        style={sliderFill(terms.sumInsuredInr, 5000, 60000)}
+                        onChange={(e) => setTerms((t) => ({ ...t, sumInsuredInr: Number(e.target.value) }))} />
+                      <p className="help">Roughly the value of the crop at risk per hectare.</p>
+                    </div>
                   </div>
 
                   <div className="formula-box">
-                    <p className="f-title">The payout rule, in plain sight</p>
-                    <code>payout = sum insured × clip((trigger − rain%) ÷ (trigger − exit), 0, 1)</code>
-                    <p style={{ marginTop: 8 }}>
+                    <p className="micro">The payout rule, in plain sight</p>
+                    <code>payout = sum insured ×<br />clip((trigger − rain%) ÷ (trigger − exit), 0, 1)</code>
+                    <p>
                       No adjuster. No claim form. The season’s rain total alone decides — that simplicity is
-                      both the product’s genius and its blind spot.
+                      both the product’s strength and its blind spot.
                     </p>
                   </div>
-                </div>
+                </aside>
 
-                <div>
-                  <div className="kpi-row" aria-live="polite">
-                    <div className="kpi">
+                <div className="studio-main">
+                  <div className="metric-strip" aria-live="polite">
+                    <div className="metric">
+                      <span className="metric-label">Indicative premium</span>
                       <b>{formatINR(metrics.indicativePremiumInr)}</b>
-                      <span>indicative premium / season (mean payout + 20% loading)</span>
+                      <span className="metric-note">per season · mean payout + 20% loading</span>
                     </div>
-                    <div className={`kpi ${metrics.severeMissed > 0 ? 'alert' : 'good'}`}>
+                    <div className={`metric ${metrics.severeMissed > 0 ? 'is-brick' : 'is-forest'}`}>
+                      <span className="metric-label">Severe years missed</span>
                       <b>{metrics.severeMissed} of {metrics.severeYears}</b>
-                      <span>severe-loss years mostly missed (payout &lt; 50% of loss)</span>
+                      <span className="metric-note">payout below 50% of modelled loss</span>
                     </div>
-                    <div className="kpi good">
+                    <div className="metric is-forest">
+                      <span className="metric-label">Loss recovered</span>
                       <b>{formatPct(metrics.severeRecoveredShare)}</b>
-                      <span>of severe-year modelled loss recovered by payouts</span>
+                      <span className="metric-note">of severe-year modelled loss</span>
                     </div>
-                    <div className="kpi warn">
+                    <div className="metric is-clay">
+                      <span className="metric-label">False alarms</span>
                       <b>{formatPct(metrics.falseAlarmShare)}</b>
-                      <span>of payout money lands in near-lossless years</span>
+                      <span className="metric-note">of payout money, near-lossless years</span>
                     </div>
-                    <div className="kpi">
+                    <div className="metric">
+                      <span className="metric-label">Mean basis gap</span>
                       <b>{formatPct(metrics.meanAbsGap)}</b>
-                      <span>mean basis gap, as % of sum insured, per season</span>
+                      <span className="metric-note">of sum insured, per season</span>
                     </div>
                   </div>
 
-                  <div className="panel">
-                    <div className="chart-head">
+                  <div className="panel chart-panel">
+                    <div className="panel-head chart-head">
                       <div>
-                        <p className="chart-title">{district.name}: modelled loss vs payout, 1990–2024</p>
-                        <p className="chart-sub">
-                          Amber = modelled crop loss. Teal = what this policy pays. Red = a severe year the
-                          policy mostly missed. Click any year for its story.
+                        <p className="micro">X-ray · {district.name}, {district.state}</p>
+                        <h3 className="panel-title">Modelled loss vs payout, 1990–2024</h3>
+                        <p className="panel-sub">
+                          Each season compares the modelled crop loss with what this policy pays. Click any
+                          year for its story.
                         </p>
                       </div>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: 14 }}>
-                        Season
+                      <label className="select-wrap">
+                        <span>Season</span>
                         <select className="year-select" value={selectedYear}
                           onChange={(e) => setSelectedYear(Number(e.target.value))}
                           aria-label="Select season to inspect">
@@ -389,79 +461,121 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
                         </select>
                       </label>
                     </div>
-                    <XrayChart seasons={district.seasons} terms={terms} selectedYear={selectedYear} onSelectYear={setSelectedYear} />
-                    <p className="chart-note">
-                      {metrics.severeMissed > 0 ? (
-                        <>Under these terms, <strong>{metrics.severeMissed} of {metrics.severeYears} severe seasons</strong> in {district.name} recover less than half their modelled loss. That shortfall is the basis gap.</>
-                      ) : (
-                        <>Under these terms, no severe season in {district.name} is mostly missed. Check the premium — closing the gap always costs something.</>
-                      )}
-                    </p>
-                    <div className="legend" style={{ marginTop: 8 }}>
-                      <span><i style={{ background: '#d97706' }} />modelled loss</span>
-                      <span><i style={{ background: '#dc2626' }} />severe year mostly missed</span>
-                      <span><i style={{ background: '#0d9488' }} />payout</span>
+                    <div className="chart-scroll">
+                      <XrayChart seasons={district.seasons} terms={terms} selectedYear={selectedYear} onSelectYear={setSelectedYear} />
+                    </div>
+                    <div className="chart-foot">
+                      <p className="chart-note">
+                        {metrics.severeMissed > 0 ? (
+                          <>Under these terms, <strong>{metrics.severeMissed} of {metrics.severeYears} severe seasons</strong> in {district.name} recover less than half their modelled loss. That shortfall is the basis gap.</>
+                        ) : (
+                          <>Under these terms, no severe season in {district.name} is mostly missed. Check the premium — closing the gap always costs something.</>
+                        )}
+                      </p>
+                      <div className="legend">
+                        <span><i style={{ background: C.clay }} />modelled loss</span>
+                        <span><i style={{ background: C.brick }} />severe year mostly missed</span>
+                        <span><i style={{ background: C.forest }} />payout</span>
+                      </div>
                     </div>
                   </div>
 
                   {/* Year deep-dive */}
-                  <div className="panel year-detail">
-                    <div className={`verdict ${verdict.tone}`}>
+                  <div className="panel year-panel">
+                    <div className={`verdict verdict-${verdict.tone}`}>
+                      <p className="verdict-label"><span className="verdict-dot" />{verdict.label} · {season.year}</p>
                       <h4>{verdict.title}</h4>
                       <p>{verdict.body}</p>
                     </div>
+
                     <div className="fact-grid">
                       <div className="fact"><b>{season.rainMm.toFixed(0)} mm</b><span>Jun–Oct rain ({Math.round(season.rainPctOfNormal)}% of normal)</span></div>
                       <div className="fact"><b className={season.lossPct >= 0.2 ? 'neg' : undefined}>{Math.round(season.lossPct * 100)}%</b><span>modelled yield loss</span></div>
-                      <div className="fact"><b className="neg">{formatINR(lossInr)}</b><span>modelled loss / ha</span></div>
+                      <div className="fact"><b>{formatINR(lossInr)}</b><span>modelled loss / ha</span></div>
                       <div className="fact"><b className={payInr > 0 ? 'pos' : 'neg'}>{formatINR(payInr)}</b><span>policy payout / ha</span></div>
                       <div className="fact"><b>{season.drySpellReproDays} days</b><span>longest dry spell at flowering</span></div>
                       <div className="fact"><b>{Math.round(minSoilFlowering)} mm</b><span>lowest soil water at flowering</span></div>
                       <div className="fact"><b>{season.wsi.toFixed(2)}</b><span>water satisfaction index (0–1)</span></div>
                       <div className="fact"><b>{formatINR(Math.max(lossInr - payInr, 0))}</b><span>uncovered gap / ha</span></div>
                     </div>
-                    <YearChart season={season} tawMm={district.tawMm} />
-                    <div className="legend" style={{ marginTop: 10 }}>
-                      <span><i style={{ background: '#0d9488' }} />daily rain</span>
-                      <span><i style={{ background: '#d97706' }} />soil water in bucket</span>
-                      <span><i style={{ background: '#94a3b8', borderRadius: 2 }} />crop water demand (dashed)</span>
-                      <span><i style={{ background: 'rgba(217,119,6,0.25)' }} />flowering window</span>
+
+                    <div className="trace-head">
+                      <p className="micro">Season trace · {season.year} · daily water balance</p>
+                      <div className="legend">
+                        <span><i style={{ background: C.rain }} />daily rain</span>
+                        <span><i style={{ background: C.soil }} />soil water</span>
+                        <span><i style={{ background: C.demand }} />crop demand (dashed)</span>
+                        <span><i style={{ background: C.flower, border: '1px solid #EBD9C7' }} />flowering window</span>
+                      </div>
+                    </div>
+                    <div className="chart-scroll">
+                      <YearChart season={season} tawMm={district.tawMm} />
                     </div>
                     <p className="chart-note">
                       Sown 15 June; the 100-day window is the Kharif crop season. Soil bucket capacity for{' '}
                       {district.name} is {district.tawMm} mm ({district.soilNote}).
                     </p>
                   </div>
+                </div>
+              </div>
 
-                  {/* Auto-design */}
-                  <div className="autodesign">
-                    <h3>3 · Let the data redesign the trigger</h3>
-                    <p>
-                      Grid-search {`trigger × exit`} combinations against all 35 seasons and keep the design
-                      minimising a blended score: mean basis gap <strong>plus</strong> a penalty for severe
-                      years missed (cheap triggers can look good on average while missing disasters). This is
-                      the moment a cooperative, NGO or insurer would run <em>before</em> enrolling a single farmer.
-                    </p>
-                    <button type="button" className="btn btn-amber" onClick={runAutoDesign}>
-                      ⚡ Auto-design for {district.name}
+              {/* Auto-design — full-width band below the Studio grid */}
+              <div className="panel autodesign">
+                <div className="autodesign-copy">
+                  <div className="step-head">
+                    <span className="step-no">3</span>
+                    <h3>Auto-design the trigger</h3>
+                  </div>
+                  <p className="autodesign-lede">
+                    Grid-search {`trigger × exit`} combinations against all 35 seasons and keep the design
+                    minimising a blended score: mean basis gap <strong>plus</strong> a penalty for severe years
+                    missed. Cheap triggers can look good on average while missing disasters — the penalty
+                    stops that.
+                  </p>
+                  <p className="autodesign-lede">
+                    This is the step a cooperative, NGO or insurer would run <em>before</em> enrolling a single
+                    farmer.
+                  </p>
+                  <div className="autodesign-actions">
+                    <button type="button" className="btn btn-primary" onClick={runAutoDesign}>
+                      <SlidersIcon size={16} /> {autoResult ? `Re-run for ${district.name}` : `Auto-design for ${district.name}`}
                     </button>
-                    {autoResult && (
-                      <>
+                    {worstMissed.length > 0 && (
+                      <p className="worst-note">
+                        Worst uncovered severe years here: {worstMissed.map(({ s }) => String(s.year)).join(' · ')}.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="autodesign-result">
+                  {autoResult ? (
+                    <>
+                      <div className="table-scroll" style={{ width: '100%' }}>
                         <table className="compare-table">
                           <thead>
-                            <tr><th>Design</th><th>Trigger / Exit</th><th>Premium</th><th>Severe missed</th><th>Mean gap</th></tr>
+                            <tr>
+                              <th>Design</th>
+                              <th>Trigger</th>
+                              <th>Exit</th>
+                              <th>Premium</th>
+                              <th>Severe missed</th>
+                              <th>Mean gap</th>
+                            </tr>
                           </thead>
                           <tbody>
                             <tr>
                               <td>Your current design</td>
-                              <td>{terms.triggerPct}% / {terms.exitPct}%</td>
+                              <td>{terms.triggerPct}%</td>
+                              <td>{terms.exitPct}%</td>
                               <td>{formatINR(metrics.indicativePremiumInr)}</td>
                               <td>{metrics.severeMissed} of {metrics.severeYears}</td>
                               <td>{formatPct(metrics.meanAbsGap)}</td>
                             </tr>
-                            <tr>
+                            <tr className="row-highlight">
                               <td>Auto-designed</td>
-                              <td>{autoResult.terms.triggerPct}% / {autoResult.terms.exitPct}%</td>
+                              <td>{autoResult.terms.triggerPct}%</td>
+                              <td>{autoResult.terms.exitPct}%</td>
                               <td>{formatINR(autoResult.indicativePremiumInr)}</td>
                               <td className={autoResult.severeMissed <= metrics.severeMissed ? 'win' : 'lose'}>
                                 {autoResult.severeMissed} of {autoResult.severeYears}
@@ -472,36 +586,53 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
                             </tr>
                           </tbody>
                         </table>
-                        <p style={{ marginTop: 14 }}>
-                          Reading it honestly: no trigger redesign eliminates basis risk — timing losses (like a
-                          dry spell at flowering under a near-normal rain total) are invisible to <em>any</em>{' '}
-                          seasonal-total trigger. The auto-design prices the trade-off between premium, average
-                          gap and missed disasters in the open; choosing the weights is a policy decision, and
-                          Payout Gap gives you 35 seasons of evidence to make it with.
-                        </p>
-                        <button type="button" className="btn btn-primary"
-                          onClick={() => { setTerms({ ...autoResult.terms, sumInsuredInr: terms.sumInsuredInr }); setAutoResult(null); }}>
-                          Apply auto-designed terms ↑
-                        </button>
-                      </>
-                    )}
-                  </div>
-
-                  <div className="brief-actions">
-                    <button type="button" className="btn btn-outline" onClick={downloadBrief}>
-                      ⬇ Download stress-test brief (.md)
-                    </button>
-                    <button type="button" className="btn btn-outline" onClick={() => window.print()}>
-                      🖨 Print policy card (PDF)
-                    </button>
-                  </div>
-                  {worstMissed.length > 0 && (
-                    <p className="chart-note" style={{ marginTop: 14 }}>
-                      Worst uncovered severe years here: {worstMissed.map(({ s }) => String(s.year)).join(' · ')}.
-                      Select any of them above for the full story.
-                    </p>
+                      </div>
+                      <p className="autodesign-note">
+                        Reading it honestly: no trigger redesign eliminates basis risk. Timing losses — a dry
+                        spell at flowering under a near-normal rain total — are invisible to <em>any</em>{' '}
+                        seasonal-total trigger. The auto-design prices the trade-off between premium, average gap
+                        and missed disasters in the open. Choosing the weights is a policy decision; Payout Gap
+                        gives you 35 seasons of evidence to make it with.
+                      </p>
+                      <button type="button" className="btn btn-secondary"
+                        onClick={() => {
+                          setTerms({ ...autoResult.terms, sumInsuredInr: terms.sumInsuredInr });
+                          setAutoResult(null);
+                        }}>
+                        Apply auto-designed terms <ArrowUpIcon size={15} />
+                      </button>
+                    </>
+                  ) : (
+                    <div className="spec-list">
+                      <div className="spec-row">
+                        <span className="micro">Search space</span>
+                        <p>81 designs — trigger 55–105% × exit 10–95% of normal rainfall</p>
+                      </div>
+                      <div className="spec-row">
+                        <span className="micro">Objective</span>
+                        <p>Mean |payout − loss| + 0.10 × share of severe years mostly missed</p>
+                      </div>
+                      <div className="spec-row">
+                        <span className="micro">Output</span>
+                        <p>Trigger, exit, indicative premium, severe years missed and mean gap — side by side with your current design</p>
+                      </div>
+                    </div>
                   )}
                 </div>
+              </div>
+
+              <div className="studio-actions">
+                <div className="brief-actions">
+                  <button type="button" className="btn btn-secondary" onClick={downloadBrief}>
+                    <DownloadIcon size={16} /> Download stress-test brief <span className="btn-ext">.md</span>
+                  </button>
+                  <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
+                    <PrintIcon size={16} /> Print policy card <span className="btn-ext">PDF</span>
+                  </button>
+                </div>
+                <p className="studio-actions-note">
+                  Numbers update live from the baked 1990–2024 dataset — no server, no tracking.
+                </p>
               </div>
             </div>
           </section>
@@ -510,113 +641,137 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
           <section className="section" id="method">
             <div className="wrap">
               <div className="section-head">
-                <span className="kicker">Method &amp; limits</span>
-                <h2>Transparent model, <span className="accent">honest limits</span></h2>
+                <p className="eyebrow"><span className="eyebrow-index">03</span>Method &amp; limits</p>
+                <h2>Transparent model, honest limits.</h2>
                 <p>
                   No black box. Every number on this page comes from the equations below, run on real weather.
                   Where the model is a proxy, it says so.
                 </p>
               </div>
+
               <div className="method-grid">
                 <article className="method-card">
-                  <h3>🌦️ Real weather, baked in</h3>
+                  <span className="method-icon"><DropIcon size={19} /></span>
+                  <h3>Real weather, baked in</h3>
                   <ul>
-                    <li>Open-Meteo historical archive (ERA5-Land reanalysis): daily rainfall + FAO reference evapotranspiration, 1990–2024.</li>
-                    <li>Season rainfall = June–October total; <code>normal</code> = mean 1990–2014 season rain per district.</li>
+                    <li>Open-Meteo historical archive (ERA5-Land reanalysis): daily rainfall and FAO reference evapotranspiration, 1990–2024.</li>
+                    <li>Season rainfall is the June–October total; <code>normal</code> is the mean 1990–2014 season rain for each district.</li>
                     <li>The dataset is generated once by <code>scripts/fetch-data.mjs</code> and baked into the site — reproducible, and works offline.</li>
                   </ul>
                 </article>
                 <article className="method-card">
-                  <h3>🌱 Crop-water model (FAO-style)</h3>
+                  <span className="method-icon"><SproutIcon size={19} /></span>
+                  <h3>Crop-water model (FAO-style)</h3>
                   <ul>
                     <li>A daily soil-water bucket (capacity = TAW) tracks soil moisture through a 100-day window from 15 June; 80% of rain is effective.</li>
                     <li>Crop demand follows an FAO-56 style <code>Kc</code> curve; stress begins below half-full soil.</li>
-                    <li>Stage-weighted Water Satisfaction Index (flowering counts most) → FAO-33 relative yield, normalised to the district’s median season, plus a penalty for long dry spells at flowering.</li>
+                    <li>Stage-weighted Water Satisfaction Index (flowering counts most) drives an FAO-33 relative yield, normalised to the district’s median season, plus a penalty for long dry spells at flowering.</li>
                   </ul>
                 </article>
                 <article className="method-card">
-                  <h3>📐 Policy &amp; basis-risk math</h3>
+                  <span className="method-icon"><SigmaIcon size={19} /></span>
+                  <h3>Policy &amp; basis-risk math</h3>
                   <ul>
                     <li>Payout fraction is linear between trigger and exit (% of normal rain) — shown verbatim in the Studio.</li>
-                    <li><strong>Severe year</strong> = modelled loss ≥ 20%. <strong>Missed</strong> = payout covers &lt; 50% of modelled loss.</li>
-                    <li>Indicative premium = mean historical payout × 1.20 loading. The optimizer minimises mean |payout − loss| + 0.10 × (share of severe years missed) over a trigger×exit grid — documented in <code>optimizerScore</code>.</li>
+                    <li><strong>Severe year</strong> means modelled loss of 20% or more. <strong>Missed</strong> means payout covers under 50% of the modelled loss.</li>
+                    <li>Indicative premium is mean historical payout × 1.20 loading. Auto-design minimises mean |payout − loss| + 0.10 × (share of severe years missed) over a trigger × exit grid — see <code>optimizerScore</code> in <code>src/lib/model.ts</code>.</li>
                   </ul>
                 </article>
               </div>
 
               <div className="limits-box">
-                <h3>⚠️ What this tool is — and is not</h3>
+                <div className="limits-head">
+                  <p className="micro">Read this before quoting a number</p>
+                  <h3>What this tool is — and is not</h3>
+                </div>
                 <p>
                   Payout Gap’s “modelled loss” is an <strong>illustrative water-balance proxy</strong>, not measured
                   farm yield: real losses also depend on sowing dates, seed, pests, soil depth and management,
-                  simplified here to published FAO-style coefficients. ERA5-Land is a ~9 km reanalysis grid, not a
-                  rain gauge on a specific farm — that measurement gap is itself part of basis risk. Thirty-five
-                  seasons of history describe the past climate, not a guarantee about the next one. Nothing here
-                  is insurance advice, a premium quote, or a rate filing; it is an educational stress-test that
-                  shows <em>how</em> to interrogate an index product before trusting it.
+                  simplified here to published FAO-style coefficients. ERA5-Land is a roughly 9 km reanalysis grid,
+                  not a rain gauge on a specific farm — that measurement gap is itself part of basis risk.
+                  Thirty-five seasons of history describe the past climate, not a guarantee about the next one.
+                  Nothing here is insurance advice, a premium quote, or a rate filing. It is an educational
+                  stress-test that shows <em>how</em> to interrogate an index product before trusting it.
                 </p>
               </div>
 
-              <div className="table-scroll">
-                <table className="assumptions-table">
-                  <thead>
-                    <tr>
-                      <th>District</th><th>Crop</th><th>Normal rain</th><th>Soil bucket (TAW)</th><th>Yield factor Ky</th><th>Median WSI</th><th>Soil note</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {DISTRICTS.map((d) => (
-                      <tr key={d.id}>
-                        <td><strong>{d.name}</strong>, {d.state}</td>
-                        <td>{d.crop}</td>
-                        <td>{d.rainNormalMm} mm</td>
-                        <td>{d.tawMm} mm</td>
-                        <td>{d.ky.toFixed(1)}</td>
-                        <td>{d.wsiRef.toFixed(2)}</td>
-                        <td>{d.soilNote}</td>
+              <div className="table-block">
+                <div className="table-head">
+                  <h3>Model assumptions by district</h3>
+                  <span className="micro">Table 1 · baked inputs</span>
+                </div>
+                <div className="table-scroll">
+                  <table className="assumptions-table">
+                    <thead>
+                      <tr>
+                        <th>District</th><th>Crop</th><th>Normal rain</th><th>Soil bucket (TAW)</th><th>Yield factor Ky</th><th>Median WSI</th><th>Soil note</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {DISTRICTS.map((d) => (
+                        <tr key={d.id}>
+                          <td><strong>{d.name}</strong>, {d.state}</td>
+                          <td>{d.crop}</td>
+                          <td>{d.rainNormalMm} mm</td>
+                          <td>{d.tawMm} mm</td>
+                          <td>{d.ky.toFixed(1)}</td>
+                          <td>{d.wsiRef.toFixed(2)}</td>
+                          <td>{d.soilNote}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </section>
         </main>
 
         <footer className="site-footer">
-          <div className="wrap">
-            <div>
-              <h4>Payout Gap</h4>
+          <div className="wrap footer-grid">
+            <div className="footer-brand">
+              <a className="brand brand-footer" href="#top">
+                <svg className="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+                  <rect width="28" height="28" rx="7" fill="#2A7A66" />
+                  <rect x="7" y="7.4" width="14" height="3.4" rx="1.3" fill="#F6F4EE" />
+                  <rect x="7" y="12.3" width="5.5" height="3.4" rx="1.1" fill="#D2A27C" />
+                  <rect x="7" y="17.2" width="9.5" height="3.4" rx="1.3" fill="#F6F4EE" />
+                </svg>
+                <span className="brand-name">Payout Gap</span>
+              </a>
               <p>
-                An X-ray for climate insurance: 35 seasons of real weather, a transparent crop-water model,
-                and the policy math in plain sight — so the years a rainfall policy would miss can be seen
-                (and fixed) before farmers pay a premium.
+                An X-ray for climate insurance: 35 seasons of real weather, a transparent crop-water model, and
+                the policy math in plain sight — so the years a rainfall policy would miss can be seen (and
+                fixed) before farmers pay a premium.
               </p>
             </div>
-            <div>
+            <div className="footer-col">
               <h4>Data &amp; methods</h4>
               <p>
                 Weather: <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">Open-Meteo historical archive</a>{' '}
-                (ERA5-Land, Copernicus). Methods: FAO-56 crop evapotranspiration &amp; FAO-33 yield response,
-                simplified as documented on this page and in the repository.
+                (ERA5-Land, Copernicus). Methods: FAO-56 crop evapotranspiration and FAO-33 yield response,
+                simplified as documented above and in the repository.
               </p>
             </div>
-            <div>
-              <h4>Built for</h4>
-              <p>
-                Dev Winter of Creativity — a global multidisciplinary innovation hackathon.
-                Financial Technology &amp; Economics track, with Sustainability and Data Science.
-              </p>
+            <div className="footer-col">
+              <h4>Project</h4>
+              <ul className="footer-links">
+                <li><a href={REPO_URL} target="_blank" rel="noreferrer">Source code on GitHub <ArrowRightIcon size={13} /></a></li>
+                <li><a href={VIDEO_URL} target="_blank" rel="noreferrer">Demo walkthrough on YouTube <ArrowRightIcon size={13} /></a></li>
+                <li><a href="#studio">Open the Policy Studio <ArrowRightIcon size={13} /></a></li>
+                <li><a href="#method">Model assumptions &amp; limits <ArrowRightIcon size={13} /></a></li>
+              </ul>
             </div>
           </div>
-          <div className="wrap">
-            <p className="disclaimer">
-              ⚠️ Educational tool, not insurance advice. Modelled loss is a water-balance proxy calibrated to
+          <div className="wrap footer-bottom">
+            <p>
+              Educational tool, not insurance advice. Modelled loss is a water-balance proxy calibrated to
               published FAO-style coefficients, not observed farm yields; gridded reanalysis rainfall is not a
               farm rain gauge. Historical backtests do not guarantee future payouts. Dataset generated{' '}
               {GENERATED_AT.slice(0, 10)} · {NORMAL_PERIOD} rainfall normal · {DISTRICTS.length} districts × 35 seasons.
-              AI coding assistance was used during development and is disclosed in the repository README.
+              AI coding assistance was used during development and is disclosed in the README.
             </p>
+            <p className="footer-meta">MIT licensed · Data: Open-Meteo / ERA5-Land (Copernicus)</p>
           </div>
         </footer>
       </div>
@@ -661,7 +816,7 @@ Built for Dev Winter of Creativity. Data: Open-Meteo / ERA5-Land (Copernicus). M
         <p className="fineprint">
           Educational stress-test only — not insurance advice or a premium quote. Modelled loss is a transparent
           FAO-style water-balance proxy, not measured yield. Weather data: Open-Meteo / ERA5-Land (Copernicus),
-          1990–2024. Full methods and limitations: Payout Gap project page.
+          1990–2024. Full methods and limitations: {REPO_URL}
         </p>
       </div>
     </>
