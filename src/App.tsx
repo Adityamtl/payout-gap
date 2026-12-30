@@ -109,8 +109,8 @@ export default function App() {
   const worstMissed = useMemo(
     () =>
       [...district.seasons]
-        .filter((s) => s.lossPct >= 0.2)
         .map((s) => ({ s, gap: modelledLossInr(s, terms) - payoutInr(s, terms) }))
+        .filter(({ s, gap }) => s.lossPct >= 0.2 && gap > 0)
         .sort((a, b) => b.gap - a.gap)
         .slice(0, 5),
     [district, terms],

@@ -4,13 +4,20 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Payout Gap — an X-ray for climate insurance. See the years a rainfall policy misses farmers, then redesign the trigger.",
+  "license": "MIT",
+  "homepage": "https://adityamtl.github.io/payout-gap/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Adityamtl/payout-gap.git"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "data": "node scripts/fetch-data.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "deploy": "npm run build && npx gh-pages -d dist -m \"deploy: Payout Gap live site\""
   },
   "dependencies": {
     "react": "^19.1.0",
